@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -13,48 +14,55 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.room.Room
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import se.magictechnology.pia14android16mar.ui.theme.PIA14android16marTheme
 
 class MainActivity : ComponentActivity() {
-
-
-    val db = Room.databaseBuilder(
-        applicationContext,
-        AppDatabase::class.java, "database-name"
-    ).build()
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        testtodo()
+        val db = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java, "database-name"
+        ).build()
+
+        val todovm = TodoViewModel()
+        todovm.db = db
+
+        //testtodo(db)
+
+
 
         setContent {
             PIA14android16marTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    Column(modifier = Modifier.padding(innerPadding)) {
+                        Todolist(todovm)
+                    }
                 }
             }
         }
     }
 
 
-    fun testtodo() {
-        val tododao = db.todoitemdao()
-        val todos = tododao.getAllTodo()
+    fun testtodo(db : AppDatabase) {
+        Log.i("PIA14DEBUG", "TESTTODO")
 
-        todos.forEach {
-            Log.i("PIA14DEBUG", it.todotitle)
+        CoroutineScope(Dispatchers.IO).launch {
+            val tododao = db.todoitemdao()
+            val todos = tododao.getAllTodo()
+
+            todos.forEach {
+                Log.i("PIA14DEBUG", it.todotitle)
+            }
+
+            var todo = Todoitem(0, "Buy water", false)
+            tododao.addTodo(todo)
         }
-
-        var todo = Todoitem(0, "Buy milk", false)
-        tododao.addTodo(todo)
-
-
 
     }
 

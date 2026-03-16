@@ -9,12 +9,13 @@ import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Update
 
 @Entity
 data class Todoitem(
     @PrimaryKey(autoGenerate = true) val uid: Int,
-    @ColumnInfo(name = "todotitle") val todotitle: String,
-    @ColumnInfo(name = "done") val done: Boolean
+    @ColumnInfo(name = "todotitle") var todotitle: String,
+    @ColumnInfo(name = "done") var done: Boolean
 )
 
 @Dao
@@ -28,6 +29,9 @@ interface TodoitemDao {
 
     @Delete
     fun deleteTodo(todoitem: Todoitem)
+
+    @Update
+    fun updateTodo(todoitem: Todoitem)
 }
 
 @Database(entities = [Todoitem::class], version = 1)
