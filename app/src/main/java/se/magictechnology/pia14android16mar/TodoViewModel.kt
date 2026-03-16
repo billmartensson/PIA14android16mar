@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.room.Room
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +25,26 @@ class TodoViewModel : ViewModel() {
         CoroutineScope(Dispatchers.IO).launch {
             val tododao = db.todoitemdao()
             val todos = tododao.getAllTodo()
+
+            _todoitems.value = todos
+        }
+    }
+
+    fun loaddone() {
+        _todoitems.value = listOf()
+        CoroutineScope(Dispatchers.IO).launch {
+            val tododao = db.todoitemdao()
+            val todos = tododao.getDone()
+
+            _todoitems.value = todos
+        }
+    }
+
+    fun loadnotdone() {
+        _todoitems.value = listOf()
+        CoroutineScope(Dispatchers.IO).launch {
+            val tododao = db.todoitemdao()
+            val todos = tododao.getNotDone()
 
             _todoitems.value = todos
         }

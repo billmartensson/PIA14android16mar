@@ -28,12 +28,25 @@ fun Todolist(todovm : TodoViewModel = viewModel()) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Button(onClick = {
-            todovm.loadtodo()
-        }) {
-            Text("LOAD")
-        }
+        Row {
+            Button(onClick = {
+                todovm.loadtodo()
+            }) {
+                Text("LOAD ALL")
+            }
 
+            Button(onClick = {
+                todovm.loaddone()
+            }) {
+                Text("LOAD DONE")
+            }
+
+            Button(onClick = {
+                todovm.loadnotdone()
+            }) {
+                Text("LOAD NOT DONE")
+            }
+        }
         Button(onClick = {
             val testtodo = Todoitem(0, "Do stuff", false)
             todovm.addtodo(testtodo)

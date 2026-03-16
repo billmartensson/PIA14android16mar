@@ -1,5 +1,6 @@
 package se.magictechnology.pia14android16mar
 
+import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
@@ -21,8 +22,14 @@ data class Todoitem(
 @Dao
 interface TodoitemDao {
 
-    @Query("SELECT * FROM todoitem")
+    @Query("SELECT * FROM todoitem ORDER BY done ASC")
     fun getAllTodo() : List<Todoitem>
+
+    @Query("SELECT * FROM todoitem WHERE done = 1")
+    fun getDone() : List<Todoitem>
+
+    @Query("SELECT * FROM todoitem WHERE done = 0")
+    fun getNotDone() : List<Todoitem>
 
     @Insert
     fun addTodo(todoitem: Todoitem)
@@ -31,10 +38,24 @@ interface TodoitemDao {
     fun deleteTodo(todoitem: Todoitem)
 
     @Update
-    fun updateTodo(todoitem: Todoitem)
+    suspend fun updateTodo(todoitem: Todoitem)
+
+
+
+    @Query("DELETE FROM todoitem WHERE done = 1")
+    fun deleteDone()
+
+    @Query("UPDATE todoitem SET done = 0")
+    fun setallnotdone()
+
 }
 
-@Database(entities = [Todoitem::class], version = 1)
+
+
+@Database(
+    entities = [Todoitem::class],
+    version = 1
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun todoitemdao(): TodoitemDao
 }
